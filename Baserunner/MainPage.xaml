@@ -49,16 +49,20 @@
                     <RowDefinition Height="220" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Canvas x:Name="Stage" Grid.Row="0" Background="#111111" BorderBrush="#FF4D94" BorderThickness="1">
-                    <Ellipse x:Name="CursorDot" Width="22" Height="22" Fill="#FF4D94" Stroke="White" StrokeThickness="2" Canvas.Left="100" Canvas.Top="100" />
-                    <TextBlock Text="CURSOR STAGE — left stick moves dot, A = click, mouse moves dot if mouse works" Foreground="#888888" FontSize="12" Canvas.Left="8" Canvas.Top="8" />
-                </Canvas>
+                <Border Grid.Row="0" Background="#111111" BorderBrush="#FF4D94" BorderThickness="1">
+                    <Canvas x:Name="Stage">
+                        <Ellipse x:Name="CursorDot" Width="22" Height="22" Fill="#FF4D94" Stroke="White" StrokeThickness="2" Canvas.Left="100" Canvas.Top="100" />
+                        <TextBlock Text="CURSOR STAGE — left stick moves dot, A = click, mouse moves dot if mouse works" Foreground="#888888" FontSize="12" Canvas.Left="8" Canvas.Top="8" />
+                    </Canvas>
+                </Border>
                 <muxc:WebView2 x:Name="Web" Grid.Row="1" Margin="0,8,0,0" />
             </Grid>
         </Grid>
 
         <!-- Hint bar -->
-        <TextBlock Grid.Row="2" Text="Controller: stick=cursor  A=click  B=back  DPad=arrows  |  USB keyboard: type in box  |  USB mouse: move/click on stage — log shows what Xbox actually delivers"
-                   FontSize="13" Foreground="#888888" Background="#111111" Padding="16,8" TextWrapping="Wrap" />
+        <Border Grid.Row="2" Background="#111111">
+            <TextBlock Text="Controller: stick=cursor  A=click  B=back  DPad=arrows  |  USB keyboard: type in box  |  USB mouse: move/click on stage — log shows what Xbox actually delivers"
+                       FontSize="13" Foreground="#888888" Padding="16,8" TextWrapping="Wrap" />
+        </Border>
     </Grid>
 </Page>
