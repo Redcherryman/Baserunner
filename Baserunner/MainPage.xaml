@@ -1,0 +1,64 @@
+<Page
+    x:Class="Baserunner.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
+    Background="#000000">
+
+    <Grid Background="#000000">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Title bar -->
+        <Grid Grid.Row="0" Background="#111111" BorderBrush="#FF4D94" BorderThickness="0,0,0,2" Padding="16,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="BASERUNNER  v0.1 PROBE" FontSize="28" FontWeight="Bold" Foreground="#FF4D94" VerticalAlignment="Center" />
+            <TextBlock x:Name="MemText" Grid.Column="1" Text="mem: --" FontSize="16" Foreground="White" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Body -->
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: probe controls + log -->
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <TextBlock Text="INPUT PROBE" FontSize="20" FontWeight="Bold" Foreground="White" Margin="0,0,0,8" />
+                <TextBlock x:Name="CapsText" Text="caps: --" FontSize="14" Foreground="#CCCCCC" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <TextBox x:Name="TypeBox" Header="Type here (USB keyboard test)" PlaceholderText="Plug in USB keyboard and type..." Margin="0,0,0,8" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button x:Name="PickFileBtn" Content="Open .txt file" Margin="0,0,8,0" Click="PickFileBtn_Click" />
+                    <Button x:Name="LoadWebBtn" Content="Load web test" Click="LoadWebBtn_Click" />
+                </StackPanel>
+                <TextBlock Text="EVENT LOG (newest last)" FontSize="14" FontWeight="Bold" Foreground="#FF4D94" Margin="0,8,0,4" />
+                <ListBox x:Name="LogList" Height="260" Background="#111111" Foreground="White" />
+                <TextBlock x:Name="FileText" Text="" FontSize="13" Foreground="#CCCCCC" TextWrapping="Wrap" Margin="0,8,0,0" />
+            </StackPanel>
+
+            <!-- Right: cursor stage + web -->
+            <Grid Grid.Column="1" Margin="8,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="220" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Canvas x:Name="Stage" Grid.Row="0" Background="#111111" BorderBrush="#FF4D94" BorderThickness="1">
+                    <Ellipse x:Name="CursorDot" Width="22" Height="22" Fill="#FF4D94" Stroke="White" StrokeThickness="2" Canvas.Left="100" Canvas.Top="100" />
+                    <TextBlock Text="CURSOR STAGE — left stick moves dot, A = click, mouse moves dot if mouse works" Foreground="#888888" FontSize="12" Canvas.Left="8" Canvas.Top="8" />
+                </Canvas>
+                <muxc:WebView2 x:Name="Web" Grid.Row="1" Margin="0,8,0,0" />
+            </Grid>
+        </Grid>
+
+        <!-- Hint bar -->
+        <TextBlock Grid.Row="2" Text="Controller: stick=cursor  A=click  B=back  DPad=arrows  |  USB keyboard: type in box  |  USB mouse: move/click on stage — log shows what Xbox actually delivers"
+                   FontSize="13" Foreground="#888888" Background="#111111" Padding="16,8" TextWrapping="Wrap" />
+    </Grid>
+</Page>
