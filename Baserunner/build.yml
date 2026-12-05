@@ -1,0 +1,83 @@
+name: Build Baserunner (UWP x64 sideload)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate PNG assets (black + hot pink placeholder)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          function New-Png($path, $w, $h) {
+            $bmp = New-Object System.Drawing.Bitmap($w, $h)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.Clear([System.Drawing.Color]::Black)
+            $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,255,77,148))
+            $g.FillRectangle($brush, [int]($w*0.25), [int]($h*0.25), [int]($w*0.5), [int]($h*0.5))
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          $a = "Baserunner\Assets"
+          New-Png "$a\StoreLogo.png" 50 50
+          New-Png "$a\Square44x44Logo.scale-200.png" 88 88
+          New-Png "$a\Square44x44Logo.targetsize-24_altform-unplated.png" 24 24
+          New-Png "$a\Square150x150Logo.scale-200.png" 300 300
+          New-Png "$a\Wide310x150Logo.scale-200.png" 620 300
+          New-Png "$a\SplashScreen.scale-200.png" 1240 600
+          New-Png "$a\LockScreenLogo.scale-200.png" 48 48
+          Get-ChildItem $a
+
+      - name: Create self-signed dev certificate (CN=Aiden)
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Aiden" -KeyUsage DigitalSignature -FriendlyName "Baserunner Dev" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $pwd = ConvertTo-SecureString -String "baserunner" -Force -AsPlainText
+          Export-PfxCertificate -Cert $cert -FilePath "Baserunner\Baserunner_Dev.pfx" -Password $pwd | Out-Null
+          Export-Certificate -Cert $cert -FilePath "Baserunner_Dev.cer" | Out-Null
+          "THUMBPRINT=$($cert.Thumbprint)" >> $env:GITHUB_ENV
+          Write-Host "Thumbprint: $($cert.Thumbprint)"
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        shell: pwsh
+        run: msbuild Baserunner.sln /t:Restore /p:Configuration=Release /p:Platform=x64
+
+      - name: Build + package (SideloadOnly)
+        shell: pwsh
+        run: |
+          msbuild Baserunner.sln /p:Configuration=Release /p:Platform=x64 /p:AppxBundle=Always /p:AppxBundlePlatforms=x64 /p:UapAppxPackageBuildMode=SideloadOnly /p:AppxPackageSigningEnabled=true /p:PackageCertificateKeyFile=Baserunner_Dev.pfx /p:PackageCertificatePassword=baserunner /p:PackageCertificateThumbprint=$env:THUMBPRINT
+
+      - name: Collect artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item -Recurse -Force "Baserunner\AppPackages\*" out\ -ErrorAction SilentlyContinue
+          Copy-Item -Force "Baserunner_Dev.cer" out\
+          Copy-Item -Force "DESIGN.md" out\ -ErrorAction SilentlyContinue
+          @"
+          Baserunner v0.1 Probe — install (Xbox Developer Mode)
+          1. On tablet/phone (same WiFi as Xbox), open Device Portal: https://<xbox-ip>:11443
+          2. Install Baserunner_Dev.cer first (Dev Home / Device Portal cert install, Trusted People).
+          3. Device Portal > Apps > Add: upload the .appxbundle (and Dependencies folder files if asked).
+          4. On Xbox Dev Home: highlight Baserunner > View > View details > set App type (App first, then test Game).
+          5. Launch Baserunner. Test: left stick cursor, USB keyboard typing, USB mouse move/click, Load web test, Open .txt file.
+          6. Send Muse a photo/video of the screen + event log.
+          Note: each CI build makes a NEW cert — reinstall the .cer from that build's artifact before installing that build.
+          "@ | Set-Content out\INSTALL.txt
+          Get-ChildItem -Recurse out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Baserunner-v0.1-probe
+          path: out/
